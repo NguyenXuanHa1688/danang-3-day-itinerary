@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f7f2">
   <title>Đà Nẵng trong 3 ngày · Lịch trình ăn uống & vui chơi</title>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -43,6 +46,7 @@
       border-radius: 50%;
       box-shadow: 0 0 0 36px rgba(255,255,255,.035), 0 0 0 75px rgba(255,255,255,.035);
       content: "";
+      pointer-events: none;
     }
     .hero-inner, main { width: min(1180px, 100%); margin: 0 auto; }
     .eyebrow { margin: 0 0 10px; color: #c3e6d9; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
@@ -53,18 +57,16 @@
     .hero-inner { position: relative; }
     .hero-inner > :not(.pixel-scene) { position: relative; z-index: 1; }
     .pixel-scene {
-      display: none; position: absolute; top: 50%; right: 0; z-index: 0; width: min(38%, 420px);
-      aspect-ratio: 1.6; overflow: hidden; transform: translateY(-48%);
+      display: none; position: relative; z-index: 0; width: 100%; height: clamp(330px, 52vw, 560px);
+      max-width: 1000px; margin: 28px auto 0; overflow: hidden;
       border: 1px solid rgba(255,255,255,.3); border-radius: 16px;
       background: linear-gradient(160deg, #70c4c0, #205d69 74%, #173d4d);
       box-shadow: 0 18px 42px rgba(3, 35, 40, .25);
     }
     .pixel-mode .pixel-scene { display: block; }
     .pixel-scene canvas {
-      display: block; width: 100%; height: 100%; image-rendering: pixelated;
-      cursor: grab; touch-action: none;
+      display: block; width: 100%; height: 100%;
     }
-    .pixel-scene canvas.dragging { cursor: grabbing; }
     .scene-mode {
       position: absolute; top: 10px; left: 10px; z-index: 2; padding: 7px 10px;
       border: 1px solid rgba(255,255,255,.42); border-radius: 8px;
@@ -73,11 +75,73 @@
     }
     .scene-mode:hover { background: rgba(10, 43, 48, .96); }
     .scene-mode:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .city-day-switcher {
+      position: absolute; top: 50px; left: 12px; z-index: 3;
+      display: flex; flex-wrap: wrap; gap: 5px;
+    }
+    .city-day-button {
+      padding: 6px 9px; border: 1px solid rgba(255,255,255,.5); border-radius: 99px;
+      background: rgba(13, 55, 60, .76); color: #fff; font: inherit;
+      font-size: 10px; font-weight: 800; cursor: pointer; backdrop-filter: blur(5px);
+    }
+    .city-day-button[aria-pressed="true"] { border-color: #ffe091; background: #e98650; }
+    .city-day-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .drive-hud {
+      position: absolute; top: 10px; right: 10px; z-index: 2; width: min(300px, 42%);
+      padding: 10px 12px; border: 1px solid rgba(255,255,255,.35); border-radius: 9px;
+      background: rgba(13, 55, 60, .86); color: #fff; backdrop-filter: blur(5px);
+      pointer-events: none;
+    }
+    .drive-progress { margin: 0 0 3px; color: #ffe091; font-size: 11px; font-weight: 850; }
+    .drive-target { margin: 0; font-size: 13px; font-weight: 800; line-height: 1.25; }
+    .drive-distance { margin: 4px 0 0; color: #d7eee4; font-size: 10px; }
+    .drive-controls {
+      position: absolute; bottom: 12px; left: 12px; z-index: 3;
+      display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(2, 46px);
+      gap: 5px;
+    }
+    .drive-control {
+      display: grid; place-items: center; padding: 0; border: 1px solid rgba(255,255,255,.55);
+      border-radius: 8px; background: rgba(13, 55, 60, .82); color: #fff;
+      font: inherit; font-size: 20px; font-weight: 900; cursor: pointer;
+      user-select: none; touch-action: none;
+    }
+    .drive-control:active, .drive-control.pressed { background: #e98650; transform: translateY(1px); }
+    .drive-control:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .drive-control[data-drive="forward"] { grid-column: 2; grid-row: 1; }
+    .drive-control[data-drive="left"] { grid-column: 1; grid-row: 2; }
+    .drive-control[data-drive="reverse"] { grid-column: 2; grid-row: 2; }
+    .drive-control[data-drive="right"] { grid-column: 3; grid-row: 2; }
+    .arrival-overlay {
+      position: absolute; inset: 0; z-index: 5; display: grid; place-items: center;
+      padding: 16px; background: rgba(7, 27, 35, .58);
+    }
+    .arrival-card {
+      width: min(520px, 100%); max-height: 100%; overflow: auto; padding: 20px;
+      border: 3px solid #f2c66d; border-radius: 10px; background: #fff8df; color: #193b3a;
+      box-shadow: 6px 6px 0 rgba(17, 47, 49, .28);
+    }
+    .arrival-order { margin: 0 0 5px; color: #a45b2f; font-size: 12px; font-weight: 900; }
+    .arrival-card h2 { margin: 0; font-size: clamp(19px, 3vw, 25px); line-height: 1.2; }
+    .arrival-meta, .arrival-area { margin: 7px 0 0; color: #536b64; font-size: 12px; font-weight: 750; }
+    .arrival-detail { margin: 12px 0 0; font-size: 13px; }
+    .arrival-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .arrival-actions button, .arrival-actions a {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 40px;
+      padding: 8px 12px; border: 1px solid #193b3a; border-radius: 6px;
+      background: #193b3a; color: #fff; font: inherit; font-size: 12px; font-weight: 800;
+      text-decoration: none; cursor: pointer;
+    }
+    .arrival-actions a { border-color: #b6c8b7; background: #fffefa; color: #38695e; }
     .scene-hint {
-      position: absolute; right: 10px; bottom: 9px; left: 10px; z-index: 1;
-      margin: 0; color: #f0fbf4; font-size: 10px; text-align: center;
+      position: absolute; right: 12px; bottom: 12px; z-index: 1; width: min(42%, 300px);
+      margin: 0; color: #f0fbf4; font-size: 10px; text-align: right;
       text-shadow: 0 1px 3px #153d46; pointer-events: none;
     }
+    .scene-hint {
+      line-height: 1.4;
+    }
+    [hidden] { display: none !important; }
     .pixel-mode .pixel-scene.scene-unavailable { display: grid; place-items: center; }
     .pixel-scene.scene-unavailable canvas { display: none; }
     .pixel-scene.scene-unavailable .scene-hint {
@@ -94,12 +158,12 @@
     .view-mode:hover { border-color: #8ebba7; background: #f0f8f3; }
     .view-mode[aria-pressed="true"] { border-color: #193b3a; background: #193b3a; color: #fff; }
     .view-mode:focus-visible { outline: 3px solid #8fc5ae; outline-offset: 2px; }
-    body.pixel-mode { --paper: #dcebe0; --card: #fff8df; --line: #9db8a2; --shadow: 4px 4px 0 rgba(25, 59, 58, .13); }
-    body.pixel-mode .hero { border-bottom: 5px solid #e8bc64; }
-    body.pixel-mode .pixel-scene { border: 3px solid #f4d18c; border-radius: 8px; }
-    body.pixel-mode .stop { border: 2px solid #759b89; border-radius: 5px; box-shadow: var(--shadow); }
+    body.pixel-mode { --paper: #edf3f1; --card: #fff; --line: #d7e3df; --shadow: 0 12px 30px rgba(25, 59, 58, .09); }
+    body.pixel-mode .hero { border-bottom: 0; }
+    body.pixel-mode .pixel-scene { border: 2px solid #f4d18c; border-radius: 16px; }
+    body.pixel-mode .stop { border: 1px solid #d5e0dc; border-radius: 14px; box-shadow: var(--shadow); }
     body.pixel-mode .tab, body.pixel-mode .day-summary, body.pixel-mode .link-button {
-      border-radius: 5px;
+      border-radius: 10px;
     }
     .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; scrollbar-width: thin; }
     .tab {
@@ -146,10 +210,6 @@
     .visited { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; color: #84928d; font-size: 11px; white-space: nowrap; cursor: pointer; }
     .visited input { accent-color: var(--teal); }
     .empty { display: none; padding: 35px; border: 1px dashed #cbd7cf; border-radius: 14px; color: var(--muted); text-align: center; }
-    @media (max-width: 900px) {
-      .pixel-scene { position: relative; top: auto; right: auto; width: min(100%, 520px); height: auto;
-        margin: 23px auto 0; transform: none; }
-    }
     @media (max-width: 680px) {
       .hero { padding: 29px 20px 36px; }
       main { padding: 21px 16px 48px; }
@@ -162,7 +222,15 @@
       .visited { font-size: 0; }
       .visited input { width: 17px; height: 17px; }
       .day-summary { align-items: flex-start; flex-direction: column; gap: 3px; }
-      .pixel-scene { aspect-ratio: 1.6; }
+      .pixel-scene { height: min(72vh, 500px); min-height: 360px; margin-top: 20px; }
+      .drive-hud { top: 92px; right: 8px; width: min(220px, 60%); padding: 8px; }
+      .drive-target { font-size: 11px; }
+      .drive-distance, .drive-progress { font-size: 9px; }
+      .drive-controls { bottom: 10px; left: 9px; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 4px; }
+      .drive-control { font-size: 18px; }
+      .scene-hint { right: 8px; bottom: 10px; width: calc(100% - 170px); font-size: 9px; }
+      .arrival-overlay { padding: 9px; }
+      .arrival-card { padding: 15px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .stop { transition: none; }
@@ -177,16 +245,46 @@
       <p class="hero-copy">Lịch trình thong thả từ trung tâm, Sơn Trà đến Hội An — gom các món đặc sản, điểm check-in và chi phí tham khảo vào một nơi.</p>
       <div class="hero-tags"><span class="hero-tag">🍜 Đặc sản địa phương</span><span class="hero-tag">🌊 Biển & thiên nhiên</span><span class="hero-tag">📍 Đà Nẵng · Hội An</span></div>
       <div class="pixel-scene" id="pixel-scene">
-        <canvas id="pixel-scene-canvas" tabindex="0" aria-label="Mô hình pixel 3D Đà Nẵng. Kéo để xoay, dùng phím mũi tên để đổi góc nhìn."></canvas>
+        <canvas id="pixel-scene-canvas" tabindex="0" aria-label="Thành phố 3D góc nhìn isometric. Dùng W A S D hoặc phím mũi tên để lái xe đến điểm được đánh dấu."></canvas>
         <button class="scene-mode" id="scene-mode" type="button" aria-pressed="false" aria-label="Chuyển sang cảnh ban đêm">🌙 Đêm</button>
-        <p class="scene-hint" id="scene-hint" role="status">Đang tải cảnh pixel 3D…</p>
+        <div class="city-day-switcher" id="city-day-switcher" role="group" aria-label="Chọn bản đồ theo ngày">
+          <button class="city-day-button" type="button" data-day-index="0" aria-pressed="true">Ngày 1</button>
+          <button class="city-day-button" type="button" data-day-index="1" aria-pressed="false">Ngày 2</button>
+          <button class="city-day-button" type="button" data-day-index="2" aria-pressed="false">Ngày 3</button>
+        </div>
+        <div class="drive-hud" aria-live="polite" aria-atomic="true">
+          <p class="drive-progress" id="drive-progress">ĐIỂM ĐẾN 1 / 17</p>
+          <p class="drive-target" id="drive-target">Đang tải thành phố…</p>
+          <p class="drive-distance" id="drive-distance">Lái xe tới cột sáng để khám phá lịch trình.</p>
+        </div>
+        <div class="drive-controls" role="group" aria-label="Điều khiển xe cảm ứng">
+          <button class="drive-control" type="button" data-drive="forward" aria-label="Tiến">▲</button>
+          <button class="drive-control" type="button" data-drive="left" aria-label="Rẽ trái">◀</button>
+          <button class="drive-control" type="button" data-drive="reverse" aria-label="Lùi">▼</button>
+          <button class="drive-control" type="button" data-drive="right" aria-label="Rẽ phải">▶</button>
+        </div>
+        <p class="scene-hint" id="scene-hint" role="status">W A S D / phím mũi tên hoặc nút cảm ứng để lái</p>
+        <div class="arrival-overlay" id="arrival-overlay" role="dialog" aria-modal="true" aria-labelledby="arrival-title" hidden>
+          <section class="arrival-card">
+            <p class="arrival-order" id="arrival-order"></p>
+            <h2 id="arrival-title"></h2>
+            <p class="arrival-meta" id="arrival-meta"></p>
+            <p class="arrival-area" id="arrival-area"></p>
+            <p class="arrival-detail" id="arrival-experience"></p>
+            <p class="arrival-detail" id="arrival-note" hidden></p>
+            <div class="arrival-actions">
+              <button id="arrival-continue" type="button">Tiếp tục tới điểm kế tiếp →</button>
+              <a id="arrival-map" href="#" target="_blank" rel="noopener noreferrer" hidden>↗ Mở Google Maps</a>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   </header>
   <main>
     <div class="toolbar">
       <h2>Lịch trình của bạn</h2>
-      <button class="view-mode" id="view-mode" type="button" aria-pressed="false">🕹️ Bật pixel mode</button>
+      <button class="view-mode" id="view-mode" type="button" aria-pressed="false">🚗 Lái xe 3D</button>
     </div>
     <nav class="tabs" id="tabs" aria-label="Lọc lịch trình theo ngày"></nav>
     <div class="day-summary" id="day-summary"></div>
@@ -232,6 +330,15 @@
     const visitStorageKey = "danang-visited-v6";
     const savedVisits = localStorage.getItem(visitStorageKey);
     const checked = new Set(savedVisits ? JSON.parse(savedVisits) : []);
+    window.danangItinerary = itinerary;
+    window.markItineraryVisited = index => {
+      checked.add(index);
+      localStorage.setItem(visitStorageKey, JSON.stringify([...checked]));
+      document.querySelectorAll(`input[data-index="${index}"]`).forEach(input => {
+        input.checked = true;
+        input.closest(".stop").classList.add("done");
+      });
+    };
     function mergeVisitedRange(visits, start, end) {
       const merged = new Set();
       visits.forEach(index => {
@@ -349,16 +456,18 @@
       const pixelMode = !document.body.classList.contains("pixel-mode");
       document.body.classList.toggle("pixel-mode", pixelMode);
       viewModeButton.setAttribute("aria-pressed", String(pixelMode));
-      viewModeButton.textContent = pixelMode ? "↩ Trang thường" : "🕹️ Bật pixel mode";
+      viewModeButton.textContent = pixelMode ? "↩ Trang thường" : "🚗 Lái xe 3D";
       updateSceneAnimation();
     });
 
     async function startPixelScene() {
       let THREE;
+      let GLTFLoader;
       try {
-        THREE = await import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js");
+        THREE = await import("three");
+        ({GLTFLoader} = await import("three/addons/loaders/GLTFLoader.js"));
       } catch (error) {
-        console.error("The Three.js pixel scene could not be loaded.", error);
+        console.error("The Three.js city scene could not be loaded.", error);
         sceneRoot.classList.add("scene-unavailable");
         sceneHint.textContent = "Cảnh 3D cần kết nối Internet; lịch trình vẫn dùng bình thường.";
         modeButton.disabled = true;
@@ -367,33 +476,51 @@
 
       let renderer;
       try {
-        renderer = new THREE.WebGLRenderer({canvas, antialias: false, powerPreference: "low-power"});
+        renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: "low-power"});
       } catch (error) {
-        console.error("WebGL is unavailable for the Three.js pixel scene.", error);
+        console.error("WebGL is unavailable for the Three.js city scene.", error);
         sceneRoot.classList.add("scene-unavailable");
         sceneHint.textContent = "Trình duyệt chưa hỗ trợ WebGL; bạn vẫn xem và dùng được lịch trình.";
         modeButton.disabled = true;
         return;
       }
 
-      renderer.setPixelRatio(1);
-      renderer.setSize(320, 200, false);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setSize(960, 540, false);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.1;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
       const scene = new THREE.Scene();
-      const daySky = new THREE.Color(0x71c8c0);
+      const daySky = new THREE.Color(0xb3bdd0);
       const nightSky = new THREE.Color(0x182b4b);
       scene.background = daySky;
-      scene.fog = new THREE.Fog(daySky, 19, 38);
+      scene.fog = new THREE.Fog(daySky, 42, 72);
 
-      const camera = new THREE.OrthographicCamera(-8.16, 8.16, 5.1, -5.1, 0.1, 100);
-      camera.position.set(12, 15, 17);
-      camera.lookAt(0, 1.1, 0);
+      const cameraBaseViewHeight = 24;
+      let cameraViewHeight = cameraBaseViewHeight;
+      let closeCamera = false;
+      const camera = new THREE.OrthographicCamera(
+        -cameraViewHeight * 1.6 / 2, cameraViewHeight * 1.6 / 2,
+        cameraViewHeight / 2, -cameraViewHeight / 2, 0.1, 120
+      );
+      camera.position.set(14, 14.8, 14);
+      camera.lookAt(0, 0.8, 0);
 
-      const hemiLight = new THREE.HemisphereLight(0xfff0ce, 0x426b67, 1.9);
+      const hemiLight = new THREE.HemisphereLight(0xfff4dd, 0x777d91, 1.5);
       scene.add(hemiLight);
-      const sunLight = new THREE.DirectionalLight(0xffe2a2, 2.2);
-      sunLight.position.set(-5, 10, 7);
+      const sunLight = new THREE.DirectionalLight(0xfff0d2, 2.4);
+      sunLight.position.set(-8, 18, 8);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.set(1024, 1024);
+      sunLight.shadow.camera.left = -32;
+      sunLight.shadow.camera.right = 32;
+      sunLight.shadow.camera.top = 32;
+      sunLight.shadow.camera.bottom = -32;
+      sunLight.shadow.bias = -0.0002;
+      sunLight.shadow.normalBias = 0.03;
       scene.add(sunLight);
 
       const world = new THREE.Group();
@@ -519,6 +646,679 @@
         waveMeshes.push(wave);
       });
 
+      world.visible = false;
+      const assetRoot = new URL("./assets/kenney/", document.baseURI);
+      const gltfLoader = new GLTFLoader();
+      async function loadKenneyAsset(path) {
+        const {scene: model} = await gltfLoader.loadAsync(new URL(path, assetRoot).href);
+        model.traverse(object => {
+          if (!object.isMesh) return;
+          const meshMaterials = Array.isArray(object.material) ? object.material : [object.material];
+          meshMaterials.forEach(material => {
+            if (!material.map) return;
+            material.map.magFilter = THREE.LinearFilter;
+            material.map.minFilter = THREE.LinearMipmapLinearFilter;
+            material.map.generateMipmaps = true;
+            material.map.needsUpdate = true;
+          });
+          object.castShadow = true;
+          object.receiveShadow = true;
+        });
+        return model;
+      }
+      const buildingFiles = [
+        "building-small-a.glb", "building-small-b.glb", "building-small-c.glb",
+        "building-small-d.glb", "building-garage.glb"
+      ];
+      const commercialBuildingFiles = [
+        "building-a.glb", "building-b.glb", "building-c.glb", "building-d.glb",
+        "building-e.glb", "building-f.glb", "building-g.glb", "building-h.glb",
+        "building-skyscraper-a.glb", "building-skyscraper-b.glb", "building-skyscraper-c.glb"
+      ];
+      const cityPropFiles = [
+        "roads/light-square.glb", "roads/traffic-light.glb",
+        "nature/tree_default.glb", "nature/tree_palm.glb",
+        "nature/tree_pineRoundA.glb", "nature/plant_bushDetailed.glb"
+      ];
+      const themeParkFiles = [
+        "bench.glb", "flowers.glb", "grass.glb", "park-entrance.glb",
+        "path-corner.glb", "path-straight.glb", "ride-entrance.glb", "ride-exit.glb",
+        "stall-drinks.glb", "stall-food.glb", "station.glb", "station-fence.glb",
+        "station-gate.glb", "tree.glb", "tree-large.glb", "trash.glb",
+        "coaster-steel-looping.glb", "coaster-train.glb"
+      ];
+      let roadStraightModel;
+      let roadIntersectionModel;
+      let roadCornerModel;
+      let roadSplitModel;
+      let roadLightpostsModel;
+      let pavementModel;
+      let pavementFountainModel;
+      let grassModel;
+      let grassTreesModel;
+      let grassTreesTallModel;
+      let buildingModels;
+      let commercialBuildingModels;
+      let cityPropModels;
+      let themeParkModels;
+      let carModel;
+      try {
+        [
+          roadStraightModel, roadIntersectionModel, roadCornerModel, roadSplitModel,
+          roadLightpostsModel, pavementModel, pavementFountainModel, grassModel,
+          grassTreesModel, grassTreesTallModel, buildingModels, commercialBuildingModels,
+          cityPropModels, themeParkModels, carModel
+        ] = await Promise.all([
+          loadKenneyAsset("city-builder/models/road-straight.glb"),
+          loadKenneyAsset("city-builder/models/road-intersection.glb"),
+          loadKenneyAsset("city-builder/models/road-corner.glb"),
+          loadKenneyAsset("city-builder/models/road-split.glb"),
+          loadKenneyAsset("city-builder/models/road-straight-lightposts.glb"),
+          loadKenneyAsset("city-builder/models/pavement.glb"),
+          loadKenneyAsset("city-builder/models/pavement-fountain.glb"),
+          loadKenneyAsset("city-builder/models/grass.glb"),
+          loadKenneyAsset("city-builder/models/grass-trees.glb"),
+          loadKenneyAsset("city-builder/models/grass-trees-tall.glb"),
+          Promise.all(buildingFiles.map(file => loadKenneyAsset(`city-builder/models/${file}`))),
+          Promise.all(commercialBuildingFiles.map(file => loadKenneyAsset(`commercial/${file}`))),
+          Promise.all(cityPropFiles.map(file => loadKenneyAsset(file))),
+          Promise.all(themeParkFiles.map(file => loadKenneyAsset(`coaster/models/${file}`))),
+          loadKenneyAsset("cars/hatchback-sports.glb")
+        ]);
+      } catch (error) {
+        console.error("Kenney city assets could not be loaded.", error);
+        renderer.dispose();
+        sceneRoot.classList.add("scene-unavailable");
+        sceneHint.textContent = "Không tải được mô hình thành phố. Hãy kiểm tra kết nối rồi tải lại trang.";
+        modeButton.disabled = true;
+        return;
+      }
+
+      const [
+        streetLightModel, trafficLightModel, treeDefaultModel, palmTreeModel,
+        pineTreeModel, bushModel
+      ] = cityPropModels;
+      const [
+        parkBenchModel, parkFlowersModel, parkGrassModel, parkEntranceModel,
+        parkPathCornerModel, parkPathModel, rideEntranceModel, rideExitModel,
+        drinksStallModel, foodStallModel, coasterStationModel, coasterFenceModel,
+        coasterGateModel, coasterTreeModel, coasterTreeLargeModel, parkTrashModel,
+        coasterLoopModel, coasterTrainModel
+      ] = themeParkModels;
+      const cityWorld = new THREE.Group();
+      scene.add(cityWorld);
+      const cityWindows = [];
+      const allItineraryStops = window.danangItinerary;
+      if (!Array.isArray(allItineraryStops)) {
+        throw new Error("The itinerary activities are unavailable to the 3D city.");
+      }
+      const cityDays = [
+        {label: "Ngày 1", itineraryDays: ["Đêm 1", "Ngày 1"]},
+        {label: "Ngày 2", itineraryDays: ["Ngày 2"]},
+        {label: "Ngày 3", itineraryDays: ["Ngày 3"]}
+      ].map(day => ({
+        ...day,
+        stops: allItineraryStops.filter(stop => day.itineraryDays.includes(stop.day))
+      }));
+      if (cityDays.some(day => !day.stops.length) ||
+        cityDays.reduce((count, day) => count + day.stops.length, 0) !== allItineraryStops.length) {
+        throw new Error("The 3D city requires itinerary activities grouped across three days.");
+      }
+      function createRoutePoints(stopCount, seed) {
+        let state = seed >>> 0;
+        const random = () => {
+          state = (state * 1664525 + 1013904223) >>> 0;
+          return state / 4294967296;
+        };
+        const available = [];
+        [-10, -5, 0, 5, 10].forEach(x => {
+          [-10, -5, 0, 5, 10].forEach(z => available.push([x, z]));
+        });
+        const firstOptions = available.filter(([, z]) => z === -10);
+        const first = firstOptions[Math.floor(random() * firstOptions.length)];
+        const route = [first];
+        available.splice(available.indexOf(first), 1);
+        while (route.length < stopCount) {
+          const spaced = available.filter(([x, z]) =>
+            route.every(([routeX, routeZ]) => Math.hypot(x - routeX, z - routeZ) >= 4.5)
+          );
+          const choices = spaced.length ? spaced : available;
+          const next = choices[Math.floor(random() * choices.length)];
+          route.push(next);
+          available.splice(available.indexOf(next), 1);
+        }
+        return route;
+      }
+
+      const cityGround = new THREE.Mesh(
+        new THREE.PlaneGeometry(200, 200),
+        new THREE.MeshLambertMaterial({color: 0xb3bdd0})
+      );
+      cityGround.rotation.x = -Math.PI / 2;
+      cityGround.position.y = -0.12;
+      cityGround.receiveShadow = true;
+      cityWorld.add(cityGround);
+      function placeAsset(prototype, x, y, z, scale, rotationY = 0, parent = cityWorld) {
+        const model = prototype.clone(true);
+        model.position.set(x, y, z);
+        model.scale.setScalar(scale);
+        model.rotation.y = rotationY;
+        parent.add(model);
+        return model;
+      }
+      function addInstancedTiles(prototype, placements) {
+        if (!placements.length) return;
+        prototype.updateMatrixWorld(true);
+        prototype.traverse(part => {
+          if (!part.isMesh) return;
+          const instances = new THREE.InstancedMesh(part.geometry, part.material, placements.length);
+          const position = new THREE.Vector3();
+          const scale = new THREE.Vector3();
+          const rotation = new THREE.Quaternion();
+          const tileMatrix = new THREE.Matrix4();
+          const instanceMatrix = new THREE.Matrix4();
+          placements.forEach((tile, index) => {
+            position.set(tile.x, tile.y, tile.z);
+            scale.setScalar(tile.scale || 1);
+            rotation.setFromAxisAngle(new THREE.Vector3(0, 1, 0), tile.rotationY || 0);
+            tileMatrix.compose(position, rotation, scale);
+            instanceMatrix.copy(tileMatrix).multiply(part.matrixWorld);
+            instances.setMatrixAt(index, instanceMatrix);
+          });
+          instances.instanceMatrix.needsUpdate = true;
+          instances.castShadow = true;
+          instances.receiveShadow = true;
+          instances.computeBoundingSphere();
+          cityWorld.add(instances);
+        });
+      }
+
+      const terrainTiles = [];
+      for (let x = -12; x <= 12; x += 1) {
+        for (let z = -12; z <= 12; z += 1) {
+          const rotation = Math.abs((x * 13 + z * 7) % 4) * Math.PI / 2;
+          terrainTiles.push({x, y: -0.05, z, rotationY: rotation});
+        }
+      }
+      addInstancedTiles(grassModel, terrainTiles);
+
+      const roadPositions = [-10, -5, 0, 5, 10];
+      const roadTiles = new Map();
+      function setRoadTile(kind, x, z, rotationY = 0) {
+        roadTiles.set(`${x},${z}`, {kind, x, z, rotationY});
+      }
+      roadPositions.forEach(x => {
+        for (let z = -11; z <= 11; z += 1) {
+          const intersection = z % 5 === 0 || Math.abs(z) === 11;
+          const lightposts = !intersection && (z === -7 || z === 7) && (x === -10 || x === 10);
+          setRoadTile(intersection ? "intersection" : lightposts ? "lightposts" : "straight", x, z);
+        }
+      });
+      roadPositions.forEach(z => {
+        for (let x = -11; x <= 11; x += 1) {
+          const key = `${x},${z}`;
+          if (roadTiles.has(key)) continue;
+          const intersection = x % 5 === 0 || Math.abs(x) === 11;
+          const lightposts = !intersection && (x === -7 || x === 7) && (z === -10 || z === 10);
+          setRoadTile(intersection ? "intersection" : lightposts ? "lightposts" : "straight", x, z, Math.PI / 2);
+        }
+      });
+      [-11, 11].forEach(z => {
+        for (let x = -10; x <= 10; x += 1) {
+          if (!roadTiles.has(`${x},${z}`)) {
+            setRoadTile(roadPositions.includes(x) ? "intersection" : "straight", x, z, Math.PI / 2);
+          }
+        }
+      });
+      [-11, 11].forEach(x => {
+        for (let z = -10; z <= 10; z += 1) {
+          if (!roadTiles.has(`${x},${z}`)) {
+            setRoadTile(roadPositions.includes(z) ? "intersection" : "straight", x, z);
+          }
+        }
+      });
+      setRoadTile("split", -11, 0);
+      setRoadTile("split", 11, 0, Math.PI);
+      const roadPlacements = {
+        straight: [], intersection: [], lightposts: [], corner: [], split: []
+      };
+      roadTiles.forEach(tile => {
+        roadPlacements[tile.kind].push({x: tile.x, y: -0.02, z: tile.z, rotationY: tile.rotationY});
+      });
+      [-1, 1].forEach(xDirection => {
+        [-1, 1].forEach(zDirection => {
+          roadPlacements.corner.push({
+            x: xDirection * 11, y: -0.02, z: zDirection * 11,
+            rotationY: (xDirection === zDirection ? 0 : Math.PI / 2) + (xDirection < 0 ? Math.PI : 0)
+          });
+        });
+      });
+      addInstancedTiles(roadStraightModel, roadPlacements.straight);
+      addInstancedTiles(roadIntersectionModel, roadPlacements.intersection);
+      addInstancedTiles(roadLightpostsModel, roadPlacements.lightposts);
+      addInstancedTiles(roadCornerModel, roadPlacements.corner);
+      addInstancedTiles(roadSplitModel, roadPlacements.split);
+
+      const buildingColliders = [];
+      const pavementTiles = [];
+      const greeneryTiles = [];
+      const tallGreeneryTiles = [];
+      let buildingIndex = 0;
+      function placeBuilding(x, z, row, column) {
+        pavementTiles.push({x, y: -0.02, z});
+        const useGarage = buildingIndex % 17 === 0;
+        const useSkyscraper = !useGarage && buildingIndex % 9 === 0;
+        const useCommercialBuilding = !useGarage && !useSkyscraper && buildingIndex % 3 === 0;
+        const commercialIndex = (buildingIndex * 7 + row * 2 + column) % 8;
+        const buildingModel = useGarage
+          ? buildingModels[4]
+          : useSkyscraper
+            ? commercialBuildingModels[8 + (buildingIndex % 3)]
+            : useCommercialBuilding
+              ? commercialBuildingModels[commercialIndex]
+              : buildingModels[buildingIndex % 4];
+        const modelScale = useSkyscraper ? 1.05 : 1;
+        const building = placeAsset(buildingModel, x, 0.04, z, modelScale,
+          (buildingIndex % 4) * Math.PI / 2);
+        const bounds = new THREE.Box3().setFromObject(building);
+        buildingColliders.push({
+          minX: bounds.min.x - 0.18,
+          maxX: bounds.max.x + 0.18,
+          minZ: bounds.min.z - 0.18,
+          maxZ: bounds.max.z + 0.18
+        });
+        buildingIndex += 1;
+      }
+      const blockOrigins = [-10, -5, 0, 5];
+      blockOrigins.forEach((startX, column) => {
+        blockOrigins.forEach((startZ, row) => {
+          if (startX === 0 && startZ === 0) return;
+          for (let x = startX + 1; x <= startX + 4; x += 1) {
+            for (let z = startZ + 1; z <= startZ + 4; z += 1) {
+              pavementTiles.push({x, y: -0.02, z});
+            }
+          }
+            if (startX === 5 && startZ === 5) return;
+          placeBuilding(startX + 1, startZ + 1, row, column);
+          placeBuilding(startX + 3, startZ + 3, row, column);
+          if ((row + column) % 2 === 0) {
+            placeBuilding(startX + 3, startZ + 1, row, column);
+          } else {
+            greeneryTiles.push({x: startX + 3, y: -0.05, z: startZ + 1});
+          }
+          if ((row + column) % 3 === 0) {
+            tallGreeneryTiles.push({x: startX + 1, y: -0.05, z: startZ + 3});
+          } else {
+            greeneryTiles.push({x: startX + 1, y: -0.05, z: startZ + 3});
+          }
+        });
+      });
+      for (let x = 1; x <= 3; x += 1) {
+        for (let z = 1; z <= 3; z += 1) {
+          if (x !== 2 || z !== 2) pavementTiles.push({x, y: -0.02, z});
+        }
+      }
+      addInstancedTiles(pavementModel, pavementTiles);
+      addInstancedTiles(grassTreesModel, greeneryTiles);
+      addInstancedTiles(grassTreesTallModel, tallGreeneryTiles);
+      placeAsset(pavementFountainModel, 2, -0.02, 2, 1);
+
+      const dayOneAttractions = new THREE.Group();
+      dayOneAttractions.name = "day-one-attractions";
+      const dayTwoPark = new THREE.Group();
+      dayTwoPark.name = "day-two-park";
+      const dayThreeRiverfront = new THREE.Group();
+      dayThreeRiverfront.name = "day-three-riverfront";
+      cityWorld.add(dayOneAttractions, dayTwoPark, dayThreeRiverfront);
+
+      placeAsset(parkGrassModel, 7.5, -0.04, 7.5, 3.2, 0, dayOneAttractions);
+      [[6, 6], [7, 6], [8, 6], [9, 6], [6, 9], [9, 9]].forEach(([x, z]) => {
+        placeAsset(parkPathModel, x, 0.02, z, 1, 0, dayOneAttractions);
+      });
+      placeAsset(parkPathCornerModel, 8.5, 0.02, 6.5, 1, Math.PI / 2, dayOneAttractions);
+      placeAsset(parkEntranceModel, 7.5, 0.04, 5.45, 0.7, 0, dayOneAttractions);
+      placeAsset(coasterLoopModel, 7.5, 0.89, 7.55, 0.85, 0, dayOneAttractions);
+      placeAsset(coasterStationModel, 7.5, 0.04, 5.95, 0.85, 0, dayOneAttractions);
+      placeAsset(coasterTrainModel, 7.5, 0.12, 6.05, 0.8, 0, dayOneAttractions);
+      placeAsset(coasterFenceModel, 6.35, 0.04, 7.55, 0.75, Math.PI / 2, dayOneAttractions);
+      placeAsset(coasterFenceModel, 8.65, 0.04, 7.55, 0.75, -Math.PI / 2, dayOneAttractions);
+      placeAsset(coasterGateModel, 7.5, 0.04, 6.55, 0.75, 0, dayOneAttractions);
+      placeAsset(rideEntranceModel, 6.05, 0.04, 6.1, 0.7, Math.PI / 2, dayOneAttractions);
+      placeAsset(rideExitModel, 8.95, 0.04, 6.1, 0.7, -Math.PI / 2, dayOneAttractions);
+      placeAsset(foodStallModel, 5.8, 0.04, 8.9, 0.75, 0, dayOneAttractions);
+      placeAsset(drinksStallModel, 9.2, 0.04, 8.9, 0.75, 0, dayOneAttractions);
+      placeAsset(parkBenchModel, 6.0, 0.04, 7.1, 1, Math.PI / 2, dayOneAttractions);
+      placeAsset(parkBenchModel, 9.0, 0.04, 7.1, 1, -Math.PI / 2, dayOneAttractions);
+      placeAsset(parkTrashModel, 6.0, 0.04, 8.2, 0.8, 0, dayOneAttractions);
+
+      placeAsset(parkGrassModel, 7.5, -0.04, 7.5, 3.2, 0, dayTwoPark);
+      placeAsset(parkEntranceModel, 7.5, 0.04, 5.45, 0.65, 0, dayTwoPark);
+      placeAsset(foodStallModel, 6.0, 0.04, 6.4, 0.8, 0, dayTwoPark);
+      placeAsset(drinksStallModel, 9.0, 0.04, 6.4, 0.8, 0, dayTwoPark);
+      placeAsset(parkBenchModel, 6.0, 0.04, 8.6, 1, Math.PI / 2, dayTwoPark);
+      placeAsset(parkBenchModel, 9.0, 0.04, 8.6, 1, -Math.PI / 2, dayTwoPark);
+      placeAsset(parkFlowersModel, 7.5, 0.02, 7.5, 1.2, 0, dayTwoPark);
+      placeAsset(coasterTreeLargeModel, 5.7, 0.04, 8.9, 0.9, 0, dayTwoPark);
+      placeAsset(coasterTreeModel, 9.3, 0.04, 8.9, 0.9, 0, dayTwoPark);
+      placeAsset(parkTrashModel, 7.5, 0.04, 9.3, 0.8, 0, dayTwoPark);
+
+      placeAsset(parkGrassModel, 7.5, -0.04, 7.5, 3.2, 0, dayThreeRiverfront);
+      [[6, 6], [9, 6], [6, 9], [9, 9]].forEach(([x, z], index) => {
+        placeAsset(index % 2 ? palmTreeModel : treeDefaultModel, x, 0.04, z, 1.1, 0, dayThreeRiverfront);
+      });
+      placeAsset(parkBenchModel, 7.5, 0.04, 6.2, 1.1, Math.PI / 2, dayThreeRiverfront);
+      placeAsset(parkBenchModel, 7.5, 0.04, 8.8, 1.1, -Math.PI / 2, dayThreeRiverfront);
+      placeAsset(parkFlowersModel, 7.5, 0.02, 7.5, 1.3, 0, dayThreeRiverfront);
+      placeAsset(parkTrashModel, 5.8, 0.04, 6.4, 0.8, 0, dayThreeRiverfront);
+
+      [[-10, -7], [10, -7], [-10, 7], [10, 7],
+        [-7, -10], [7, -10], [-7, 10], [7, 10]].forEach(([x, z]) => {
+        const light = new THREE.PointLight(0xffd18a, 0, 7, 2);
+        light.position.set(x, 1.1, z);
+        light.userData.cityStreetLight = true;
+        cityWorld.add(light);
+        placeAsset(streetLightModel, x, 0.04, z, 2.2);
+      });
+      [[-10, -5], [10, -5], [-10, 5], [10, 5]].forEach(([x, z]) => {
+        placeAsset(trafficLightModel, x + 0.6, 0.04, z + 0.6, 1.5, Math.PI / 2);
+      });
+      [[-8, 2], [-2, 8], [4, -8], [8, -4]].forEach(([x, z], index) => {
+        const treeModel = [treeDefaultModel, palmTreeModel, pineTreeModel, bushModel][index];
+        placeAsset(treeModel, x, 0.04, z, index === 3 ? 1.5 : 1.2);
+      });
+      cityWorld.add(sun, moon, stars);
+      sun.name = "city-sun";
+      moon.name = "city-moon";
+      stars.name = "city-stars";
+      sun.position.set(-13, 6, -13);
+      moon.position.copy(sun.position);
+      stars.position.set(0, 2, -10);
+
+      function makeOrderLabel(order) {
+        const labelCanvas = document.createElement("canvas");
+        labelCanvas.width = 128;
+        labelCanvas.height = 128;
+        const context = labelCanvas.getContext("2d");
+        context.fillStyle = "#193b3a";
+        context.fillRect(8, 8, 112, 112);
+        context.strokeStyle = "#ffe091";
+        context.lineWidth = 6;
+        context.strokeRect(8, 8, 112, 112);
+        context.fillStyle = "#fff8df";
+        context.font = "bold 68px sans-serif";
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText(String(order), 64, 66);
+        const texture = new THREE.CanvasTexture(labelCanvas);
+        const label = new THREE.Sprite(new THREE.SpriteMaterial({map: texture, transparent: true}));
+        label.scale.set(0.9, 0.9, 1);
+        return label;
+      }
+      function createDestinationMarkers(parent, routePoints) {
+        const markers = [];
+        routePoints.forEach(([x, z], index) => {
+          const marker = new THREE.Group();
+          const disc = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.72, 0.72, 0.08, 8),
+            new THREE.MeshBasicMaterial({color: 0x7ce8c2})
+          );
+          disc.position.y = 0.22;
+          marker.add(disc);
+          const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(0.78, 0.1, 4, 8),
+            new THREE.MeshBasicMaterial({color: 0xffd66c})
+          );
+          ring.rotation.x = Math.PI / 2;
+          ring.position.y = 0.31;
+          marker.add(ring);
+          const beam = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.08, 0.22, 1.8, 6, 1, true),
+            new THREE.MeshBasicMaterial({color: 0x7ce8c2, transparent: true, opacity: 0.48})
+          );
+          beam.position.y = 1.25;
+          marker.add(beam);
+          const label = makeOrderLabel(index + 1);
+          label.position.y = 2.35;
+          marker.add(label);
+          marker.position.set(x, 0, z);
+          marker.userData = {disc, ring, beam, label, order: index + 1, baseY: 0};
+          parent.add(marker);
+          markers.push(marker);
+        });
+        return markers;
+      }
+      function createVehicle(parent, routePoints) {
+        const vehicle = new THREE.Group();
+        vehicle.name = "driving-vehicle";
+        const car = carModel.clone(true);
+        car.scale.setScalar(0.66);
+        vehicle.add(car);
+        vehicle.position.set(routePoints[0][0], 0.08, -12);
+        parent.add(vehicle);
+        return vehicle;
+      }
+      const cityMaps = cityDays.map((day, index) => {
+        const mapWorld = index === 0 ? cityWorld : cityWorld.clone(true);
+        mapWorld.name = `city-map-${index + 1}`;
+        if (index > 0) scene.add(mapWorld);
+        mapWorld.visible = index === 0;
+        ["day-one-attractions", "day-two-park", "day-three-riverfront"].forEach((name, themeIndex) => {
+          const landmarkGroup = mapWorld.getObjectByName(name);
+          landmarkGroup.visible = themeIndex === index;
+        });
+        const routePoints = createRoutePoints(day.stops.length, index + 1);
+        const markerMeshes = createDestinationMarkers(mapWorld, routePoints);
+        const vehicle = createVehicle(mapWorld, routePoints);
+        const mapStreetLights = [];
+        mapWorld.traverse(object => {
+          if (object.isPointLight && object.userData.cityStreetLight) mapStreetLights.push(object);
+        });
+        return {
+          label: day.label,
+          stops: day.stops,
+          routePoints,
+          markerMeshes,
+          vehicle,
+          cityWorld: mapWorld,
+          buildingColliders,
+          streetLights: mapStreetLights
+        };
+      });
+      let activeDayIndex = 0;
+      let activeMap = cityMaps[activeDayIndex];
+
+      const drivingKeys = new Set();
+      const touchKeys = new Map();
+      let destinationIndex = 0;
+      let vehicleSpeed = 0;
+      let lastFrameTime = 0;
+      let arrivalOpen = false;
+      let journeyComplete = false;
+      let hasMovedVehicle = false;
+      const driveProgress = document.getElementById("drive-progress");
+      const driveTarget = document.getElementById("drive-target");
+      const driveDistance = document.getElementById("drive-distance");
+      const arrivalOverlay = document.getElementById("arrival-overlay");
+      const arrivalContinue = document.getElementById("arrival-continue");
+      function isDriving(control) {
+        return drivingKeys.has(control) || [...touchKeys.values()].includes(control);
+      }
+      function refreshDestinationState() {
+        activeMap.markerMeshes.forEach((marker, index) => {
+          const active = index === destinationIndex;
+          const visited = index < destinationIndex;
+          marker.userData.disc.material.color.setHex(active ? 0xffd66c : visited ? 0x72ba83 : 0x7ce8c2);
+          marker.userData.ring.material.color.setHex(active ? 0xfff0a8 : visited ? 0x72ba83 : 0x7ce8c2);
+          marker.userData.beam.material.color.setHex(active ? 0xffd66c : visited ? 0x72ba83 : 0x7ce8c2);
+          marker.userData.beam.material.opacity = active ? 0.8 : visited ? 0.22 : 0.48;
+        });
+        if (destinationIndex < activeMap.stops.length) {
+          const stop = activeMap.stops[destinationIndex];
+          driveProgress.textContent = `${activeMap.label.toUpperCase()} · ĐIỂM ${destinationIndex + 1} / ${activeMap.stops.length}`;
+          driveTarget.textContent = stop.experience;
+          driveDistance.textContent = "Đi theo cột sáng màu vàng · W A S D / phím mũi tên";
+        } else {
+          driveProgress.textContent = `ĐÃ HOÀN THÀNH ${activeMap.label.toUpperCase()}`;
+          driveTarget.textContent = "Chọn một ngày khác để tiếp tục khám phá.";
+          driveDistance.textContent = `${activeMap.stops.length} điểm dừng đã hoàn thành.`;
+        }
+      }
+      function showArrival(index) {
+        const stop = activeMap.stops[index];
+        arrivalOpen = true;
+        journeyComplete = false;
+        vehicleSpeed = 0;
+        window.markItineraryVisited(allItineraryStops.indexOf(stop));
+        document.getElementById("arrival-order").textContent =
+          `ĐIỂM ${index + 1} / ${activeMap.stops.length} · ${activeMap.label.toUpperCase()}`;
+        document.getElementById("arrival-title").textContent = stop.experience;
+        document.getElementById("arrival-meta").textContent = stop.time;
+        document.getElementById("arrival-area").textContent = `📍 ${stop.area}`;
+        document.getElementById("arrival-experience").textContent = stop.food ? `Ăn uống: ${stop.food}` : "Bạn đã đến điểm dừng trong lịch trình.";
+        const note = document.getElementById("arrival-note");
+        note.textContent = stop.note ? `Lưu ý: ${stop.note}` : "";
+        note.hidden = !stop.note;
+        const map = document.getElementById("arrival-map");
+        map.href = stop.map || "#";
+        map.hidden = !stop.map;
+        arrivalContinue.textContent = index === activeMap.stops.length - 1
+          ? `Hoàn thành ${activeMap.label} ✓`
+          : "Tiếp tục tới điểm kế tiếp →";
+        arrivalOverlay.hidden = false;
+        arrivalContinue.focus();
+        refreshDestinationState();
+      }
+      function selectCityDay(index) {
+        if (!Number.isInteger(index) || index < 0 || index >= cityMaps.length) return;
+        activeDayIndex = index;
+        activeMap = cityMaps[index];
+        cityMaps.forEach((cityMap, mapIndex) => {
+          cityMap.cityWorld.visible = mapIndex === index;
+        });
+        destinationIndex = 0;
+        activeMap.vehicle.position.set(activeMap.routePoints[0][0], 0.08, -12);
+        activeMap.vehicle.rotation.y = 0;
+        vehicleSpeed = 0;
+        arrivalOpen = false;
+        journeyComplete = false;
+        hasMovedVehicle = false;
+        arrivalOverlay.hidden = true;
+        activeMap.streetLights.forEach(light => {
+          light.intensity = nightMode ? 3.5 : 0;
+        });
+        const citySun = activeMap.cityWorld.getObjectByName("city-sun");
+        const cityMoon = activeMap.cityWorld.getObjectByName("city-moon");
+        const cityStars = activeMap.cityWorld.getObjectByName("city-stars");
+        citySun.visible = !nightMode;
+        cityMoon.visible = nightMode;
+        cityStars.visible = nightMode;
+        document.querySelectorAll(".city-day-button").forEach(button => {
+          button.setAttribute("aria-pressed", String(Number(button.dataset.dayIndex) === index));
+        });
+        refreshDestinationState();
+        updateCityCamera();
+        drawScene();
+      }
+      document.querySelectorAll(".city-day-button").forEach(button => {
+        button.addEventListener("click", () => selectCityDay(Number(button.dataset.dayIndex)));
+      });
+      function continueJourney() {
+        if (!arrivalOpen) return;
+        if (journeyComplete) {
+          selectCityDay((activeDayIndex + 1) % cityMaps.length);
+          return;
+        }
+        if (destinationIndex === activeMap.stops.length - 1) {
+          journeyComplete = true;
+          destinationIndex = activeMap.stops.length;
+          document.getElementById("arrival-order").textContent = `${activeMap.label.toUpperCase()} HOÀN TẤT`;
+          document.getElementById("arrival-title").textContent = `Bạn đã hoàn thành ${activeMap.label}!`;
+          document.getElementById("arrival-meta").textContent = `${activeMap.stops.length} điểm dừng`;
+          document.getElementById("arrival-area").textContent = "Chọn ngày tiếp theo để tiếp tục hành trình.";
+          document.getElementById("arrival-experience").textContent = "Các điểm đến trong ngày này đã được đánh dấu là đã ghé.";
+          document.getElementById("arrival-note").hidden = true;
+          document.getElementById("arrival-map").hidden = true;
+          arrivalContinue.textContent = activeDayIndex === cityMaps.length - 1
+            ? "Quay lại Ngày 1 ↺"
+            : `Sang Ngày ${activeDayIndex + 2} →`;
+          refreshDestinationState();
+          return;
+        }
+        arrivalOpen = false;
+        arrivalOverlay.hidden = true;
+        destinationIndex += 1;
+        refreshDestinationState();
+      }
+      arrivalContinue.addEventListener("click", continueJourney);
+      document.querySelectorAll(".drive-control").forEach(button => {
+        button.addEventListener("pointerdown", event => {
+          event.preventDefault();
+          touchKeys.set(event.pointerId, button.dataset.drive);
+          button.classList.add("pressed");
+          button.setPointerCapture(event.pointerId);
+        });
+        const releaseControl = event => {
+          touchKeys.delete(event.pointerId);
+          button.classList.remove("pressed");
+        };
+        button.addEventListener("pointerup", releaseControl);
+        button.addEventListener("pointercancel", releaseControl);
+        button.addEventListener("lostpointercapture", releaseControl);
+      });
+      const keyControls = {
+        ArrowUp: "forward", w: "forward", W: "forward",
+        ArrowDown: "reverse", s: "reverse", S: "reverse",
+        ArrowLeft: "left", a: "left", A: "left",
+        ArrowRight: "right", d: "right", D: "right"
+      };
+      document.addEventListener("keydown", event => {
+        const control = keyControls[event.key];
+        if (!control || !document.body.classList.contains("pixel-mode") || arrivalOpen) return;
+        event.preventDefault();
+        drivingKeys.add(control);
+      });
+      document.addEventListener("keyup", event => {
+        const control = keyControls[event.key];
+        if (control) drivingKeys.delete(control);
+      });
+      window.addEventListener("blur", () => {
+        drivingKeys.clear();
+        touchKeys.clear();
+        document.querySelectorAll(".drive-control.pressed").forEach(button => button.classList.remove("pressed"));
+      });
+      const cameraPosition = new THREE.Vector3();
+      const cameraTarget = new THREE.Vector3();
+      function updateCityCamera() {
+        if (closeCamera) {
+          const vehicle = activeMap.vehicle;
+          cameraTarget.set(vehicle.position.x, vehicle.position.y + 0.8, vehicle.position.z);
+          cameraPosition.set(cameraTarget.x + 14, cameraTarget.y + 14, cameraTarget.z + 14);
+        } else {
+          cameraPosition.set(14, 14.8, 14);
+          cameraTarget.set(0, 0.8, 0);
+        }
+        camera.position.copy(cameraPosition);
+        camera.lookAt(cameraTarget);
+      }
+      function resizeScene() {
+        const bounds = sceneRoot.getBoundingClientRect();
+        if (!bounds.width || !bounds.height) return;
+        const scale = Math.min(1, 1600 / bounds.width, 900 / bounds.height);
+        renderer.setSize(Math.round(bounds.width * scale), Math.round(bounds.height * scale), false);
+        const aspect = bounds.width / bounds.height;
+        closeCamera = bounds.width <= 680;
+        cameraViewHeight = closeCamera ? 13 : Math.max(cameraBaseViewHeight, 40 / aspect);
+        camera.left = -cameraViewHeight * aspect / 2;
+        camera.right = cameraViewHeight * aspect / 2;
+        camera.top = cameraViewHeight / 2;
+        camera.bottom = -cameraViewHeight / 2;
+        camera.updateProjectionMatrix();
+        drawScene();
+      }
+      window.addEventListener("resize", resizeScene);
+      if (window.ResizeObserver) new ResizeObserver(resizeScene).observe(sceneRoot);
+      refreshDestinationState();
+
       let nightMode = false;
       modeButton.addEventListener("click", () => {
         nightMode = !nightMode;
@@ -527,43 +1327,23 @@
         scene.fog.color.copy(sky);
         hemiLight.intensity = nightMode ? 0.75 : 1.9;
         sunLight.intensity = nightMode ? 0.85 : 2.2;
-        sun.visible = !nightMode;
-        moon.visible = nightMode;
-        stars.visible = nightMode;
+        cityMaps.forEach(cityMap => {
+          cityMap.streetLights.forEach(light => {
+            light.intensity = nightMode ? 3.5 : 0;
+          });
+          cityMap.cityWorld.getObjectByName("city-sun").visible = !nightMode;
+          cityMap.cityWorld.getObjectByName("city-moon").visible = nightMode;
+          cityMap.cityWorld.getObjectByName("city-stars").visible = nightMode;
+        });
         windowBlocks.forEach(window => {
+          window.material = getMaterial(nightMode ? 0xffd56e : 0xffe6a3, "basic");
+        });
+        cityWindows.forEach(window => {
           window.material = getMaterial(nightMode ? 0xffd56e : 0xffe6a3, "basic");
         });
         modeButton.textContent = nightMode ? "☀ Ngày" : "🌙 Đêm";
         modeButton.setAttribute("aria-pressed", String(nightMode));
         modeButton.setAttribute("aria-label", nightMode ? "Chuyển sang cảnh ban ngày" : "Chuyển sang cảnh ban đêm");
-        drawScene();
-      });
-
-      let dragPoint = null;
-      canvas.addEventListener("pointerdown", event => {
-        dragPoint = {x: event.clientX, y: event.clientY};
-        canvas.setPointerCapture(event.pointerId);
-        canvas.classList.add("dragging");
-      });
-      canvas.addEventListener("pointermove", event => {
-        if (!dragPoint) return;
-        const deltaX = event.clientX - dragPoint.x;
-        const deltaY = event.clientY - dragPoint.y;
-        world.rotation.y += deltaX * 0.012;
-        world.rotation.x = Math.max(-0.12, Math.min(0.12, world.rotation.x + deltaY * 0.004));
-        dragPoint = {x: event.clientX, y: event.clientY};
-        drawScene();
-      });
-      function endDrag() {
-        dragPoint = null;
-        canvas.classList.remove("dragging");
-      }
-      canvas.addEventListener("pointerup", endDrag);
-      canvas.addEventListener("pointercancel", endDrag);
-      canvas.addEventListener("keydown", event => {
-        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-        event.preventDefault();
-        world.rotation.y += event.key === "ArrowLeft" ? -0.12 : 0.12;
         drawScene();
       });
 
@@ -573,32 +1353,70 @@
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       let animationFrame = 0;
       function animate(time) {
-        if (document.hidden || reducedMotion.matches || !document.body.classList.contains("pixel-mode")) {
+        if (document.hidden || !document.body.classList.contains("pixel-mode")) {
           drawScene();
           return;
         }
-        const seconds = time * 0.001;
-        waveMeshes.forEach(wave => {
-          wave.position.x = wave.userData.baseX + Math.sin(seconds + wave.userData.phase) * 0.11;
-        });
-        boat.position.x = 1.05 + Math.sin(seconds * 0.7) * 0.12;
-        boat.position.y = -0.02 + Math.sin(seconds * 1.4) * 0.035;
+        const {vehicle, routePoints, markerMeshes, buildingColliders} = activeMap;
+        const delta = lastFrameTime ? Math.min((time - lastFrameTime) / 1000, 0.05) : 0;
+        lastFrameTime = time;
+        if (!arrivalOpen && destinationIndex < activeMap.stops.length) {
+          const throttle = (isDriving("forward") ? 1 : 0) - (isDriving("reverse") ? 1 : 0);
+          if (throttle) vehicleSpeed = Math.max(-3.2, Math.min(7.5, vehicleSpeed + throttle * delta * 9));
+          else {
+            vehicleSpeed *= Math.exp(-2.2 * delta);
+            if (Math.abs(vehicleSpeed) < 0.04) vehicleSpeed = 0;
+          }
+          const steering = (isDriving("right") ? 1 : 0) - (isDriving("left") ? 1 : 0);
+          if (steering && Math.abs(vehicleSpeed) > 0.08) {
+            vehicle.rotation.y += steering * delta * (0.8 + Math.min(Math.abs(vehicleSpeed), 6) * 0.12) * Math.sign(vehicleSpeed);
+          }
+          const nextX = vehicle.position.x + Math.sin(vehicle.rotation.y) * vehicleSpeed * delta;
+          const nextZ = vehicle.position.z + Math.cos(vehicle.rotation.y) * vehicleSpeed * delta;
+          const hitsBuilding = buildingColliders.some(building =>
+            nextX > building.minX && nextX < building.maxX &&
+            nextZ > building.minZ && nextZ < building.maxZ
+          );
+          if (hitsBuilding) vehicleSpeed = 0;
+          else {
+            vehicle.position.x = Math.max(-12, Math.min(12, nextX));
+            vehicle.position.z = Math.max(-12, Math.min(12, nextZ));
+            if (Math.abs(vehicleSpeed) > 0.1) hasMovedVehicle = true;
+          }
+          const [targetX, targetZ] = routePoints[destinationIndex];
+          const distance = Math.hypot(vehicle.position.x - targetX, vehicle.position.z - targetZ);
+          driveDistance.textContent = `Còn ${distance.toFixed(1)} m · tiếp cận cột sáng màu vàng`;
+          if (hasMovedVehicle && distance < 1.55) showArrival(destinationIndex);
+        }
+        updateCityCamera();
+        if (!reducedMotion.matches) {
+          const seconds = time * 0.001;
+          markerMeshes.forEach((marker, index) => {
+            marker.userData.label.position.y = 2.35 + Math.sin(seconds * 2 + index) * 0.12;
+            if (index === destinationIndex) {
+              const pulse = 1 + Math.sin(seconds * 4) * 0.12;
+              marker.userData.ring.scale.setScalar(pulse);
+            }
+          });
+        }
         drawScene();
         animationFrame = window.requestAnimationFrame(animate);
       }
       function restartAnimation() {
         window.cancelAnimationFrame(animationFrame);
-        if (document.hidden || reducedMotion.matches || !document.body.classList.contains("pixel-mode")) {
+        lastFrameTime = 0;
+        if (document.hidden || !document.body.classList.contains("pixel-mode")) {
           drawScene();
           return;
         }
+        window.requestAnimationFrame(resizeScene);
         animationFrame = window.requestAnimationFrame(animate);
       }
       updateSceneAnimation = restartAnimation;
       document.addEventListener("visibilitychange", restartAnimation);
       reducedMotion.addEventListener("change", restartAnimation);
 
-      sceneHint.textContent = "Kéo để xoay · bấm để đổi ngày/đêm";
+      sceneHint.textContent = "Lái xe tới cột sáng · W A S D / phím mũi tên hoặc nút cảm ứng";
       drawScene();
       restartAnimation();
     }
