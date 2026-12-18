@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>Đà Nẵng trong 3 ngày · Lịch trình ăn uống & vui chơi</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #193b3a;
+      --muted: #6e807b;
+      --paper: #f6f7f2;
+      --card: #fffefa;
+      --line: #e7e9df;
+      --teal: #157b72;
+      --teal-light: #e5f3ee;
+      --orange: #e98650;
+      --shadow: 0 14px 40px rgba(34, 69, 61, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    a { color: inherit; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 34px max(24px, calc((100vw - 1180px) / 2)) 42px;
+      color: #fff;
+      background: linear-gradient(118deg, #123f43 2%, #167a72 63%, #67aa91 100%);
+    }
+    .hero::after {
+      position: absolute;
+      right: -80px;
+      bottom: -240px;
+      width: 520px;
+      height: 520px;
+      border: 1px solid rgba(255,255,255,.19);
+      border-radius: 50%;
+      box-shadow: 0 0 0 36px rgba(255,255,255,.035), 0 0 0 75px rgba(255,255,255,.035);
+      content: "";
+    }
+    .hero-inner, main { width: min(1180px, 100%); margin: 0 auto; }
+    .eyebrow { margin: 0 0 10px; color: #c3e6d9; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { max-width: 720px; margin: 0; font-size: clamp(32px, 5vw, 56px); line-height: 1.06; letter-spacing: -.045em; }
+    .hero-copy { max-width: 620px; margin: 16px 0 0; color: #e1f1ea; font-size: 16px; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 23px; }
+    .hero-tag { padding: 7px 12px; border: 1px solid rgba(255,255,255,.27); border-radius: 99px; color: #f2fbf6; font-size: 12px; }
+    main { padding: 27px 24px 64px; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 32px 0 14px; }
+    .toolbar h2 { margin: 0; font-size: 21px; letter-spacing: -.025em; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; scrollbar-width: thin; }
+    .tab {
+      flex: 0 0 auto; padding: 8px 14px; border: 1px solid #dfe5dc; border-radius: 99px;
+      background: #fffefa; color: #536b64; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .tab:hover { border-color: #9dc9b7; }
+    .tab.active { border-color: var(--ink); background: var(--ink); color: white; }
+    .day-summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin: 12px 0 17px; padding: 15px 18px; border-radius: 13px;
+      background: var(--teal-light); color: #2b6255;
+    }
+    .day-summary strong { color: var(--ink); font-size: 14px; }
+    .day-summary span { font-size: 13px; }
+    .timeline { position: relative; display: grid; gap: 12px; }
+    .stop {
+      display: grid; grid-template-columns: 102px 1fr; gap: 15px;
+      padding: 18px; border: 1px solid var(--line); border-radius: 16px;
+      background: var(--card); transition: opacity .2s, transform .2s, border-color .2s;
+    }
+    .stop:hover { transform: translateY(-2px); border-color: #c8ded3; }
+    .stop.done { opacity: .63; }
+    .stop.done .stop-title { text-decoration: line-through; }
+    .time { padding-top: 2px; color: var(--teal); font-size: 13px; font-weight: 800; white-space: nowrap; }
+    .stop-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .stop-title { margin: 0; font-size: 17px; line-height: 1.3; letter-spacing: -.02em; }
+    .place { margin: 4px 0 0; color: var(--muted); font-size: 12px; font-weight: 650; }
+    .experience { margin: 11px 0 0; color: #4a615b; font-size: 14px; }
+    .food { margin: 8px 0 0; color: #354e48; font-size: 13px; }
+    .food b { color: var(--teal); }
+    .food a { color: var(--teal); font-weight: 750; text-decoration: none; }
+    .food a:hover { text-decoration: underline; }
+    details { margin-top: 10px; }
+    summary { width: fit-content; color: #71847d; font-size: 12px; cursor: pointer; }
+    .note { margin: 7px 0 0; padding: 9px 11px; border-left: 2px solid #c8dfd3; background: #f4f8f3; color: #546962; font-size: 12px; }
+    .note-list { margin: 8px 0 0; padding-left: 22px; color: #546962; font-size: 12px; }
+    .note-list li + li { margin-top: 8px; }
+    .note-list a { display: inline-block; margin-left: 4px; color: var(--teal); font-weight: 750; text-decoration: none; }
+    .note-list a:hover { text-decoration: underline; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .link-button { padding: 6px 10px; border: 1px solid #dde7df; border-radius: 8px; color: #38695e; font-size: 11px; font-weight: 750; text-decoration: none; }
+    .link-button:hover { border-color: #9fc8b6; background: #f0f8f3; }
+    .visited { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; color: #84928d; font-size: 11px; white-space: nowrap; cursor: pointer; }
+    .visited input { accent-color: var(--teal); }
+    .empty { display: none; padding: 35px; border: 1px dashed #cbd7cf; border-radius: 14px; color: var(--muted); text-align: center; }
+    @media (max-width: 680px) {
+      .hero { padding: 29px 20px 36px; }
+      main { padding: 21px 16px 48px; }
+      .toolbar { align-items: stretch; flex-direction: column; margin-top: 25px; }
+      .stop { grid-template-columns: 1fr; gap: 6px; padding: 15px; }
+      .time { font-size: 12px; }
+      .stop-title { font-size: 16px; }
+      .stop-top { gap: 8px; }
+      .visited { font-size: 0; }
+      .visited input { width: 17px; height: 17px; }
+      .day-summary { align-items: flex-start; flex-direction: column; gap: 3px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Cẩm nang chuyến đi · 3 ngày</p>
+      <h1>Đà Nẵng, đi đâu<br>ăn gì cho vui?</h1>
+      <p class="hero-copy">Lịch trình thong thả từ trung tâm, Sơn Trà đến Hội An — gom các món đặc sản, điểm check-in và chi phí tham khảo vào một nơi.</p>
+      <div class="hero-tags"><span class="hero-tag">🍜 Đặc sản địa phương</span><span class="hero-tag">🌊 Biển & thiên nhiên</span><span class="hero-tag">📍 Đà Nẵng · Hội An</span></div>
+    </div>
+  </header>
+  <main>
+    <div class="toolbar">
+      <h2>Lịch trình của bạn</h2>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Lọc lịch trình theo ngày"></nav>
+    <div class="day-summary" id="day-summary"></div>
+    <section class="timeline" id="timeline" aria-live="polite"></section>
+    <p class="empty" id="empty">Không tìm thấy hoạt động phù hợp. Thử từ khóa khác nhé.</p>
+
+  </main>
+  <script>
+    const itinerary = [
+      {day:"Đêm 1",time:"20:00–21:30",area:"Sông Hàn, Đà Nẵng",experience:"Tham quan sông Hàn, dạo bờ sông và ngắm cảnh thành phố",food:"Chè / đồ ăn nhẹ quanh trung tâm",map:"https://www.google.com/maps/search/?api=1&query=Han+River+Da+Nang",tiktok:"https://www.tiktok.com/search?q=cau%20Tinh%20Yeu%20Da%20Nang",note:"Dạo bờ sông rồi ghé một quán cà phê; chọn nơi phù hợp với giờ đến.",noteLinks:[{name:"Cà Phê Trứng 3T - Cầu Rồng - Đà Nẵng",description:"Cà phê trứng và bánh ngọt trong nhà cổ 3 tầng nhìn thẳng cầu Rồng; mở đến 23:00.",url:"https://www.google.com/maps/search/?api=1&query=Ca+Phe+Trung+3T+Cau+Rong+Da+Nang"},{name:"Trình cà phê - Phố đi bộ Bạch Đằng",description:"Chỗ ngồi ngoài trời sát bờ sông ngắm cầu Rồng lên đèn ban đêm; mở cửa đến 24:00.",url:"https://www.google.com/maps/search/?api=1&query=Trinh+ca+phe+Pho+di+bo+Bach+Dang+Da+Nang"},{name:"TRÀ Coffee & Tea House",description:"Ngồi vỉa hè ven sông Hàn ngắm cầu quay vào tối cuối tuần; phục vụ đến 24:00.",url:"https://www.google.com/maps/search/?api=1&query=TRA+Coffee+Tea+House+Da+Nang"}]},
+      {day:"Ngày 1",time:"07:30–08:30",area:"Hải Châu – trung tâm",experience:"Ăn sáng, thử đặc sản Đà Nẵng",food:"Mì Quảng hoặc bún chả cá; tham khảo ",foodLink:{label:"Bún Chả Cá Hờn · Google review",url:"https://www.google.com/search?kgmid=%2Fg%2F11r8_gz51"},map:"https://www.google.com/maps/search/?api=1&query=Bun+Cha+Ca+Hon+Da+Nang",tiktok:"https://www.tiktok.com/search?q=Bun%20Cha%20Ca%20Hon%20Da%20Nang%20review",note:"Chọn quán gần nơi xuất phát; giá tùy món."},
+      {day:"Ngày 1",time:"08:45–10:00",area:"Chợ Hàn",experience:"Dạo chợ, khám phá đặc sản, ăn vặt và mua quà",food:"Bánh khô mè, mực rim, chả bò (nếu muốn mua)",map:"https://www.google.com/maps/search/?api=1&query=Han+Market+Da+Nang",tiktok:"https://www.tiktok.com/search?q=cho%20Han%20Da%20Nang%20review",note:"Hỏi giá trước khi mua; ưu tiên trải nghiệm và ăn thử. Gợi ý thêm kem bơ và chè Thái quanh Chợ Hàn:",noteLinks:[{name:"Phương Kem Bơ Chợ Hàn",description:"Ngay mặt tiền Bạch Đằng sát chợ; có kem bơ dừa và chè Thái sầu riêng. Được ghi nhận 4,6/5 (10 đánh giá).",url:"https://www.google.com/maps/search/?api=1&query=Phuong+Kem+Bo+Cho+Han+Da+Nang"},{name:"Quán Sinh Tố Chè Thái A.Bé",description:"Cách chợ vài phút đi bộ; có sinh tố bơ mãng cầu, chè Thái và kem bơ; mở đến 24:00. Được ghi nhận 4,5/5 (88 đánh giá).",url:"https://www.google.com/maps/search/?api=1&query=Quan+Sinh+To+Che+Thai+A+Be+Da+Nang"},{name:"Kem Bơ Ban Mê",description:"Ở khu trung tâm Hải Châu; kem bơ xay mịn, đậm vị. Được ghi nhận 4,8/5 (163 đánh giá).",url:"https://www.google.com/maps/search/?api=1&query=Kem+Bo+Ban+Me+Da+Nang"},{name:"Kem Bơ Cô Vân – chợ Bắc Mỹ An",description:"Gợi ý thêm cho ai muốn thử quán kem bơ nổi tiếng ở chợ Bắc Mỹ An; không nằm ngay khu Chợ Hàn.",url:"https://www.google.com/maps/search/?api=1&query=Kem+Bo+Co+Van+Cho+Bac+My+An+Da+Nang"}]},
+      {day:"Ngày 1",time:"10:15–14:30",area:"AEON MALL Đà Nẵng",experience:"Tham quan trung tâm thương mại, xem phim và ăn trưa ngay trong mall",food:"Chọn nhà hàng hoặc khu ẩm thực bên trong AEON MALL",map:"https://www.google.com/maps/search/?api=1&query=AEON+MALL+Da+Nang",tiktok:"https://www.tiktok.com/search?q=AEON%20MALL%20Da%20Nang%20review",note:"Kiểm tra lịch chiếu và thời lượng phim để sắp xếp bữa trưa trong mall."},
+      {day:"Ngày 1",time:"15:00–17:30",area:"Pizza 4P's Indochina – Indochina Riverside Towers",experience:"Ăn tại Pizza 4P's, ngắm sông Hàn từ Indochina Riverside Towers",food:"Pizza và các món tại Pizza 4P's",map:"https://www.google.com/maps/search/?api=1&query=Pizza+4P%27s+Indochina+Da+Nang",tiktok:"https://www.tiktok.com/search?q=Pizza%204P%27s%20Indochina%20Da%20Nang%20review",note:"Nằm trong Indochina Riverside Towers nhìn thẳng sông Hàn; có khu bia thủ công Beer 4P's và mở đến 22:00. Được ghi nhận 4,9/5 (15K đánh giá).",noteLinks:[{name:"Pizza 4P's Indochina Da Nang",description:"Xem đánh giá và thông tin địa điểm.",url:"https://www.google.com/maps/search/?api=1&query=Pizza+4P%27s+Indochina+Da+Nang",linkLabel:"Google reviews"},{name:"Website Pizza 4P's",description:"Menu, thông tin nhà hàng và đặt bàn.",url:"https://pizza4ps.com/",linkLabel:"Website chính thức"}]},
+      {day:"Ngày 1",time:"18:00–19:30",area:"Da Nang Cathedral – 156 Trần Phú",experience:"Ngắm hang đá, cây thông Giáng sinh và kiến trúc nhà thờ",food:"",map:"https://www.google.com/maps/dir//156+Tr%E1%BA%A7n+Ph%C3%BA,+H%E1%BA%A3i+Ch%C3%A2u,+%C4%90%C3%A0+N%E1%BA%B5ng+550000/data=!4m6!4m5!1m1!4e2!1m2!1m1!1s0x3142198f38589aef:0x9409e1a4c30cbf79?entry=s&ved=1t:269504&ictx=111",tiktok:"https://www.tiktok.com/search?q=Da%20Nang%20Cathedral%20Christmas",note:"Trang trí hang đá và cây thông lớn; Thánh lễ Vọng diễn ra tối 24/12. Vào cửa miễn phí; kiểm tra giờ lễ trên website và tôn trọng không gian tôn giáo.",noteLinks:[{name:"Da Nang Cathedral",description:"Được ghi nhận 4,3/5 (2,8K đánh giá).",url:"https://www.google.com/search?kgmid=%2Fg%2F11h4h33wsd&q=Da+Nang+Cathedral",linkLabel:"Google reviews"},{name:"Website Giáo xứ Chính tòa Đà Nẵng",description:"Thông tin giáo xứ và lịch Thánh lễ.",url:"https://giaoxuchinhtoadanang.org/",linkLabel:"Website chính thức"}]},
+      {day:"Ngày 1",time:"20:00–21:30",area:"Helio Amusement Center – 01 Đ. 2 Tháng 9",experience:"Dạo chợ Giáng sinh pop-up House of Holiday và thưởng thức nhạc sống",food:"",map:"https://www.google.com/maps/dir//T%C3%B2a+nh%C3%A0+Helio,+01+%C4%90.+2+Th%C3%A1ng+9,+H%C3%B2a+C%C6%B0%E1%BB%9Dng,+H%E1%BA%A3i+Ch%C3%A2u,+%C4%90%C3%A0+N%E1%BA%B5ng/data=!4m6!4m5!1m1!4e2!1m2!1m1!1s0x314219cd3d158b2b:0xe320c0f594e6474?entry=s&ved=1t:269504&ictx=111",tiktok:"https://www.tiktok.com/search?q=Helio+House+of+Holiday+Da+Nang",note:"House of Holiday diễn ra từ 22/12/2026 đến 22/01/2027, có nhạc sống và vào cửa tự do.",noteLinks:[{name:"Helio Amusement Center",description:"Được ghi nhận 4,2/5 (3,2K đánh giá).",url:"https://www.google.com/search?kgmid=%2Fg%2F11b7795qrj&q=Helio+Amusement+Center",linkLabel:"Google reviews"},{name:"Website Helio",description:"Thông tin sự kiện và hoạt động tại Helio.",url:"http://helio.vn/",linkLabel:"Website chính thức"}]},
+      {day:"Ngày 2",time:"07:00–11:30",area:"Nơi lưu trú",experience:"Ngủ thêm và nghỉ ngơi buổi sáng",food:"",note:"Nghỉ ngơi đến gần giờ ăn trưa, sau đó chuẩn bị cho lịch trình tiếp theo."},
+      {day:"Ngày 2",time:"11:45–13:15",area:"Hải Châu – Gỏi cá Nam Ô A. Sinh",experience:"Ăn trưa đặc sản Đà Nẵng; thử gỏi cá trích Nam Ô (gỏi khô/ướt)",food:"Gỏi cá Nam Ô A. Sinh – 130 Huỳnh Thúc Kháng",map:"https://www.google.com/maps/search/?api=1&query=Goi+ca+Nam+O+A+Sinh+130+Huynh+Thuc+Khang+Da+Nang",tiktok:"https://www.tiktok.com/search?q=goi%20ca%20Nam%20O%20A%20Sinh%20Da%20Nang",note:"Google Maps listing: 4,8/5 với 291 đánh giá tại thời điểm tra cứu. Quán nhỏ; nên gọi trước. Gỏi cá là món cá sống/tái, cân nhắc nếu không phù hợp. Phương án dự phòng: Cơm Gà Hảo Lù, chuyên đùi và cánh gà quay giòn da, thịt thấm vị.",noteLinks:[{name:"Cơm Gà Hảo Lù – phương án dự phòng",description:"Cơm gà với đùi/cánh gà quay giòn da, thịt thấm vị; được ghi nhận 4,7/5 (382 đánh giá).",url:"https://www.google.com/search?kgmid=%2Fg%2F11z3y0wc8m&q=C%C6%A1m+G%C3%A0+H%E1%BA%A3o+L%C3%B9",linkLabel:"Google reviews"},{name:"Chỉ đường đến Cơm Gà Hảo Lù",description:"119 Trần Cao Vân, Thanh Khê, Đà Nẵng.",url:"https://www.google.com/maps/dir//119+Tr%E1%BA%A7n+Cao+V%C3%A2n,+Thanh+Kh%C3%AA,+%C4%90%C3%A0+N%E1%BA%B5ng+550000/data=!4m6!4m5!1m1!4e2!1m2!1m1!1s0x314219b987242dcf:0x3e2d86b89fd5473c?entry=s&ved=1t:269504&ictx=111",linkLabel:"Directions"},{name:"Cơm Gà Hảo Lù",description:"Trang Facebook của quán.",url:"https://www.facebook.com/ComgahaoluDaNang",linkLabel:"Website"}]},
+      {day:"Ngày 2",time:"14:00–17:30",area:"Linh hoạt – Cà phê Trình / khách sạn",experience:"Khum biết làm gì hết hay đi cafe Trình hoặc ở khách sạn chơi thui nhen e",food:"",map:"https://www.google.com/maps/search/?api=1&query=Trinh+ca+phe+Pho+di+bo+Bach+Dang+Da+Nang",tiktok:"https://www.tiktok.com/search?q=Trinh+cafe+Da+Nang+review",note:"Nếu chọn cà phê Trình, kiểm tra giờ hoạt động trước khi đi; nếu không thì nghỉ tại khách sạn."},
+      {day:"Ngày 2",time:"18:00–19:30",area:"Sơn Trà – Mộc Quán Seafood",experience:"Ăn tối hải sản tươi sống, chọn hải sản tại bể và yêu cầu chế biến",food:"Chip chip hấp sả, mực nướng sa tế, ghẹ rang me, hàu nướng mỡ hành (hỏi món còn trong ngày); món nổi bật được nguồn Michelin nhắc: tôm hùm sốt bơ tỏi",map:"https://www.google.com/maps/search/?api=1&query=Moc+Quan+Seafood+26+To+Hien+Thanh+Da+Nang",tiktok:"https://www.tiktok.com/search?q=Moc%20Quan%20Seafood%20Da%20Nang%20review",note:"26 Tô Hiến Thành. Michelin Guide ghi nhận bể hải sản tươi sống; Tripadvisor 4,9/5 (988 đánh giá). Đặt bàn trước, hỏi giá/kg và phí chế biến trước khi chọn."},
+      {day:"Ngày 2",time:"19:45–21:30",area:"Chợ đêm Sơn Trà",experience:"Dạo chợ, ăn vặt, xem đồ lưu niệm và mua quà",food:"Xiên nướng, đồ ăn vặt, chè",map:"https://www.google.com/maps/search/?api=1&query=Son+Tra+Night+Market+Da+Nang",tiktok:"https://www.tiktok.com/search?q=cho%20dem%20Son%20Tra%20Da%20Nang",note:"Ngân sách ăn vặt/mua sắm tùy nhu cầu."},
+      {day:"Ngày 3",time:"11:30–12:45",area:"Thanh Khê – Bê thui Mười Cầu Mống",experience:"Ăn trưa đặc sản bê thui Cầu Mống",food:"Bê thui cuốn bánh tráng, rau sống và mắm nêm; có thể gọi thêm xáo bê",map:"https://www.google.com/maps/search/?api=1&query=Be+Thui+Muoi+Cau+Mong+138+Nguyen+Tri+Phuong+Da+Nang",tiktok:"https://www.tiktok.com/search?q=Be%20Thui%20Muoi%20Cau%20Mong%20Da%20Nang",note:"138 Nguyễn Tri Phương. Google Maps listing: 4,3/5 với 466 đánh giá;. Có thể hỏi phần 'mềm, không da' nếu thích thịt mềm."},
+      {day:"Ngày 3",time:"12:45–14:00",area:"Thanh Khê → Hội An",experience:"Di chuyển đến phố cổ Hội An sau bữa bê thui",food:"Taxi/xe công nghệ/xe thuê (ước tính chia đầu người)",map:"https://www.google.com/maps/dir/?api=1&origin=Be+Thui+Muoi+Cau+Mong+Da+Nang&destination=Hoi+An+Ancient+Town",tiktok:"https://www.tiktok.com/search?q=Da%20Nang%20Hoi%20An%20travel",note:"Thời gian có thể dài hơn do quay lại khu Thanh Khê để ăn bê thui; kiểm tra giao thông và cân nhắc rút ngắn thời gian ở Hội An."},
+      {day:"Ngày 3",time:"13:15–17:30",area:"Phố cổ Hội An",experience:"Dạo phố, check-in, tham quan nhà cổ, cà phê và ngắm kiến trúc",food:"Nước Mót / cà phê / vé điểm tham quan nếu vào",map:"https://www.google.com/maps/search/?api=1&query=Hoi+An+Ancient+Town",tiktok:"https://www.tiktok.com/search?q=Hoi%20An%20ancient%20town%20review",note:"Một số điểm tham quan cần vé; ưu tiên đi bộ."},
+      {day:"Ngày 3",time:"17:30–19:00",area:"Phố cổ Hội An – sông Hoài",experience:"Ngắm đèn lồng, dạo bờ sông, trải nghiệm phố cổ về đêm",food:"Cao lầu / cơm gà / bánh mì; tham khảo MẸT Hội An",map:"https://www.google.com/maps/search/?api=1&query=Hoi+An+food",tiktok:"https://www.tiktok.com/search?q=an%20gi%20Hoi%20An%20review",note:"Đi thuyền/hoa đăng là chi phí riêng."},
+      {day:"Ngày 3",time:"19:00–20:15",area:"Hội An → Đà Nẵng",experience:"Di chuyển về Đà Nẵng",food:"Taxi/xe công nghệ (ước tính chia đầu người)",map:"https://www.google.com/maps/dir/?api=1&origin=Hoi+An&destination=Da+Nang",tiktok:"https://www.tiktok.com/search?q=Hoi%20An%20to%20Da%20Nang",note:"Nếu cần ra sân bay/ga, chủ động thời gian di chuyển."}
+    ];
+    const days = [...new Set(itinerary.map(item => item.day))];
+    let activeDay = "Tất cả";
+    const tabs = document.getElementById("tabs");
+    ["Tất cả", ...days].forEach(day => {
+      const button = document.createElement("button");
+      button.className = "tab" + (day === activeDay ? " active" : "");
+      button.type = "button";
+      button.textContent = day;
+      button.addEventListener("click", () => {
+        activeDay = day;
+        tabs.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", tab.textContent === day));
+        render();
+      });
+      tabs.appendChild(button);
+    });
+    const visitStorageKey = "danang-visited-v6";
+    const savedVisits = localStorage.getItem(visitStorageKey);
+    const checked = new Set(savedVisits ? JSON.parse(savedVisits) : []);
+    function mergeVisitedRange(visits, start, end) {
+      const merged = new Set();
+      visits.forEach(index => {
+        if (index < start) merged.add(index);
+        else if (index > end) merged.add(index - (end - start));
+      });
+      if (Array.from({length: end - start + 1}, (_, offset) => start + offset).every(index => visits.has(index))) {
+        merged.add(start);
+      }
+      return merged;
+    }
+    function removeVisitedIndex(visits, removedIndex) {
+      const remaining = new Set();
+      visits.forEach(index => {
+        if (index < removedIndex) remaining.add(index);
+        else if (index > removedIndex) remaining.add(index - 1);
+      });
+      return remaining;
+    }
+    if (!savedVisits) {
+      const previousV5 = localStorage.getItem("danang-visited-v5");
+      const previousV4 = localStorage.getItem("danang-visited-v4");
+      const previousV3 = localStorage.getItem("danang-visited-v3");
+      const previousV2 = localStorage.getItem("danang-visited-v2");
+      if (previousV5) {
+        removeVisitedIndex(new Set(JSON.parse(previousV5)), 12).forEach(index => checked.add(index));
+      } else {
+        const previousVersion = previousV4 || previousV3 || previousV2;
+        const previousVisits = new Set(JSON.parse(previousVersion || localStorage.getItem("danang-visited") || "[]"));
+        if (previousV4) {
+          mergeVisitedRange(previousVisits, 12, 13).forEach(index => checked.add(index));
+        } else if (previousV3) {
+          previousVisits.forEach(index => {
+            if (index < 7) checked.add(index);
+            else if (index > 8) checked.add(index - 1);
+          });
+          if ([7, 8].every(index => previousVisits.has(index))) checked.add(7);
+          const mergedVisits = mergeVisitedRange(checked, 12, 13);
+          checked.clear();
+          mergedVisits.forEach(index => checked.add(index));
+        } else if (previousV2) {
+          previousVisits.forEach(index => {
+            if (index < 4) checked.add(index);
+            else if (index === 6) checked.add(5);
+            else if (index === 7) checked.add(6);
+            else if (index > 9) checked.add(index - 2);
+          });
+          if ([4, 5].every(index => previousVisits.has(index))) checked.add(4);
+          if ([8, 9].every(index => previousVisits.has(index))) checked.add(7);
+          const mergedVisits = mergeVisitedRange(checked, 12, 13);
+          checked.clear();
+          mergedVisits.forEach(index => checked.add(index));
+        } else {
+          previousVisits.forEach(index => {
+            if (index < 3) checked.add(index);
+            else if (index === 8) checked.add(5);
+            else if (index === 9) checked.add(6);
+            else if (index > 11) checked.add(index - 4);
+          });
+          if ([3, 4, 5].every(index => previousVisits.has(index))) checked.add(3);
+          if ([6, 7].every(index => previousVisits.has(index))) checked.add(4);
+          if ([10, 11].every(index => previousVisits.has(index))) checked.add(7);
+          const mergedVisits = mergeVisitedRange(checked, 12, 13);
+          checked.clear();
+          mergedVisits.forEach(index => checked.add(index));
+        }
+        const remainingVisits = removeVisitedIndex(checked, 12);
+        checked.clear();
+        remainingVisits.forEach(index => checked.add(index));
+      }
+      localStorage.setItem(visitStorageKey, JSON.stringify([...checked]));
+    }
+    function render() {
+      const visible = itinerary.map((item, index) => ({...item, index})).filter(item =>
+        activeDay === "Tất cả" || item.day === activeDay
+      );
+      const selectedItems = itinerary.filter(item => activeDay === "Tất cả" || item.day === activeDay);
+      const summaryLabel = activeDay === "Tất cả" ? "Toàn bộ lịch trình" : activeDay;
+      document.getElementById("day-summary").innerHTML =
+        `<strong>${summaryLabel}</strong><span>${selectedItems.length} hoạt động</span>`;
+      const timeline = document.getElementById("timeline");
+      timeline.innerHTML = visible.map(item => `
+        <article class="stop ${checked.has(item.index) ? "done" : ""}">
+          <div class="time">${item.time}</div>
+          <div>
+            <div class="stop-top">
+              <div><h3 class="stop-title">${item.experience}</h3><p class="place">📍 ${item.area}</p></div>
+              <label class="visited"><input type="checkbox" data-index="${item.index}" ${checked.has(item.index) ? "checked" : ""} aria-label="Đánh dấu đã ghé ${item.area}"> Đã ghé</label>
+            </div>
+            ${item.food ? `<p class="food"><b>Ăn uống:</b> ${item.food}${item.foodLink ? `<a href="${item.foodLink.url}" target="_blank" rel="noopener noreferrer">${item.foodLink.label}</a>` : ""}</p>` : ""}
+            <details><summary>Lưu ý & mẹo nhỏ</summary><p class="note">${item.note}</p>${item.noteLinks ? `<ul class="note-list">${item.noteLinks.map(place => `<li><strong>${place.name}</strong> — ${place.description}<a href="${place.url}" target="_blank" rel="noopener noreferrer">${place.linkLabel || "Google reviews"} ↗</a></li>`).join("")}</ul>` : ""}</details>
+            ${item.map || item.tiktok ? `<div class="links">${item.map ? `<a class="link-button" href="${item.map}" target="_blank" rel="noopener noreferrer">↗ Mở Google Maps</a>` : ""}${item.tiktok ? `<a class="link-button" href="${item.tiktok}" target="_blank" rel="noopener noreferrer">↗ Tìm review TikTok</a>` : ""}</div>` : ""}
+          </div>
+        </article>`).join("");
+      timeline.querySelectorAll('input[type="checkbox"]').forEach(input => input.addEventListener("change", event => {
+        const index = Number(event.target.dataset.index);
+        if (event.target.checked) checked.add(index); else checked.delete(index);
+        localStorage.setItem(visitStorageKey, JSON.stringify([...checked]));
+        event.target.closest(".stop").classList.toggle("done", event.target.checked);
+      }));
+      document.getElementById("empty").style.display = visible.length ? "none" : "block";
+      timeline.style.display = visible.length ? "grid" : "none";
+    }
+    render();
+  </script>
+</body>
+</html>
