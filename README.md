@@ -1,6 +1,8 @@
 # Đà Nẵng trong 3 ngày
 
-Website lịch trình tĩnh, không cần backend, cơ sở dữ liệu hay cài đặt thư viện. Các bộ lọc hoạt động trực tiếp trên trang; trạng thái "Đã ghé" được lưu riêng trong trình duyệt bằng `localStorage` và không đồng bộ giữa người dùng.
+Website lịch trình tĩnh, không cần backend, cơ sở dữ liệu hay bước build. Các bộ lọc hoạt động trực tiếp trên trang; trạng thái "Đã ghé" được lưu riêng trong trình duyệt bằng `localStorage` và không đồng bộ giữa người dùng.
+
+Cảnh pixel-art tương tác được bật/tắt bằng nút **Bật pixel mode / Trang thường**. Cảnh dựng bằng Three.js tải từ jsDelivr, hỗ trợ kéo hoặc dùng phím mũi tên để xoay, đổi ngày/đêm; chuyển động tự tắt khi trình duyệt bật chế độ giảm chuyển động. Cần kết nối Internet và WebGL để xem cảnh 3D; nếu không, phần lịch trình vẫn hoạt động bình thường.
 
 ## Deploy lên GitHub Pages
 
